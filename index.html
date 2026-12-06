@@ -1,20 +1,61 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Lab 6: Layout</title>
-    <link rel="stylesheet" href="css/styles.css">
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>The 30% Line: what does it take to afford a home here?</title>
+  <meta name="description" content="An interactive county map of how much of a median household's income a typical mortgage payment takes, and how much of that depends on the interest rate.">
+  <!-- All URLs in this page are relative (no leading slash) so it works from a GitHub Pages subpath. -->
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="css/tokens.css">
+  <link rel="stylesheet" href="css/layout.css">
 </head>
 <body>
-    <div class="container"> <!-- Centers content and sets max width -->
-        <h1>Lab 6: Layout</h1>
-        <div id="vis"></div> <!--  Will hold our visualization (SVG) -->
-        <div id="vis2"></div>
-    </div>
-    
-    <!-- Load D3.js -->
-    <script src="https://d3js.org/d3.v7.min.js"></script>
-    <script src="js/script.js"></script>
+  <header class="site-header">
+    <h1>The 30% Line</h1>
+    <p class="dek">A mortgage payment depends on three things: the price of the home, the interest rate, and the income of the household paying it. Move the rate and watch the map change.</p>
+  </header>
+
+  <main>
+    <section class="story-section" id="section-map" aria-labelledby="h-map">
+      <h2 id="h-map">Where does a typical mortgage take more than 30% of income?</h2>
+      <p class="section-note">Each county is colored by the monthly principal-and-interest payment on its typical home (Zillow Home Value Index, middle tier), as a share of the county's median household income.</p>
+      <div id="controls" class="view-slot"></div>
+      <div id="map" class="view-slot"></div>
+    </section>
+
+    <!-- Placeholders for views that are not built yet (see HANDOFF.md). The containers must stay
+         empty: a view's init(container, data, store) appends into its own element. -->
+    <section class="story-section" id="section-timeline" aria-labelledby="h-timeline">
+      <h2 id="h-timeline">Time</h2>
+      <div id="timeline" class="view-slot view-placeholder" data-label="Timeline view: not built yet (js/views/timeline.js)"></div>
+    </section>
+
+    <section class="story-section" id="section-decompose" aria-labelledby="h-decompose">
+      <h2 id="h-decompose">Price versus rate</h2>
+      <div id="decompose" class="view-slot view-placeholder" data-label="Decomposition view: not built yet (js/views/decompose.js)"></div>
+    </section>
+
+    <section class="story-section" id="section-scatter" aria-labelledby="h-scatter">
+      <h2 id="h-scatter">Rent versus buy</h2>
+      <div id="scatter" class="view-slot view-placeholder" data-label="Scatter view: not built yet (js/views/scatter.js)"></div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <p class="caveat"><strong>Read this first:</strong> dollar amounts are nominal (not adjusted for inflation); income is a 2020&ndash;2024 pooled estimate applied to every month shown; payments are principal and interest on a 30-year fixed loan only (no taxes, insurance or PMI).</p>
+    <h2>Data sources</h2>
+    <ul class="sources">
+      <li><strong>Home values and rents:</strong> Zillow Research, Zillow Home Value Index (ZHVI, all homes, middle tier, smoothed, seasonally adjusted, county) and Zillow Observed Rent Index (ZORI, county). <span class="todo">TODO(citation): add the Zillow Research data page URL, download date and Zillow's required attribution wording.</span></li>
+      <li><strong>Mortgage rates:</strong> Freddie Mac 30-year fixed-rate mortgage average (series MORTGAGE30US), retrieved from FRED, Federal Reserve Bank of St. Louis. <span class="todo">TODO(citation): add the FRED series URL, Freddie Mac attribution text and download date.</span></li>
+      <li><strong>Income:</strong> U.S. Census Bureau. &ldquo;Median Household Income in the Past 12 Months (in 2024 Inflation-Adjusted Dollars)&rdquo; American Community Survey, ACS 5-Year Estimates Detailed Tables, Table B19013, 2024, <a href="https://data.census.gov/table/ACSDT5Y2024.B19013?q=B19013">data.census.gov/table/ACSDT5Y2024.B19013</a>. Accessed on January 29, 2026. <span class="todo">TODO(citation): the downloaded folder is timestamped 2026-12-05; confirm which access date to cite.</span></li>
+      <li><strong>County boundaries:</strong> <a href="https://github.com/topojson/us-atlas">us-atlas</a> v3.0.1 (ISC license), a TopoJSON redistribution of the U.S. Census Bureau 2017 cartographic boundary files.</li>
+      <li><strong>Inspiration:</strong> <span class="todo">TODO: list any projects we actually draw on.</span></li>
+    </ul>
+  </footer>
+
+  <script src="https://cdn.jsdelivr.net/npm/d3@7.9.0/dist/d3.min.js" integrity="sha384-CjloA8y00+1SDAUkjs099PVfnY2KmDC2BZnws9kh8D/lX1s46w6EPhpXdqMfjK6i" crossorigin="anonymous"></script>
+  <script src="https://cdn.jsdelivr.net/npm/topojson-client@3.1.0/dist/topojson-client.min.js" integrity="sha384-Ukv1p/xTma6P4/2bY5KzWBw+ydSpXmhCMtyciIQVDJ1RmOxtCYNMF1uXT9T63H67" crossorigin="anonymous"></script>
+  <script type="module" src="js/main.js"></script>
 </body>
 </html>

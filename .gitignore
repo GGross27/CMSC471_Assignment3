@@ -1,0 +1,13 @@
+__pycache__/
+*.pyc
+.DS_Store
+node_modules/
+
+# Kept locally, not published (pipeline, tests, report material, raw downloads)
+data/raw/
+scripts/
+tests/
+report/
+HANDOFF.md
+package.json
+PLAN.md
