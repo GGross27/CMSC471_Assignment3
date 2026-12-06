@@ -3,8 +3,7 @@ __pycache__/
 .DS_Store
 node_modules/
 
-# Kept locally, not published (pipeline, tests, report material, raw downloads)
-data/raw/
+# Kept locally, not published (pipeline, tests, report material)
 scripts/
 tests/
 report/
