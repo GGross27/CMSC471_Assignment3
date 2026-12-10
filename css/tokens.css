@@ -18,6 +18,8 @@
   --color-county-stroke: rgba(0, 0, 0, 0.16);
   --color-state-stroke: #ffffff;
   --color-selected: #111111;
+  --color-share-line: #1d4f91;
+  --color-rate-line: #5b636b;
 
   /* type */
   --font-body: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;

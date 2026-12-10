@@ -5,13 +5,17 @@ import { loadAll, latestDate } from './data.js';
 import { createStore, STATE_DEFAULTS } from './state.js';
 import * as controls from './views/controls.js';
 import * as map from './views/map.js';
-// TODO(teammate): import * as timeline from './views/timeline.js'; (and decompose, scatter)
+import * as timeline from './views/timeline.js';
+import * as decompose from './views/decompose.js';
+import * as scatter from './views/scatter.js';
 
 /** [container selector, view module]. Each module exports init(container, data, store) -> { destroy() }. */
 const VIEWS = [
   ['#controls', controls],
   ['#map', map],
-  // TODO(teammate): ['#timeline', timeline], ['#decompose', decompose], ['#scatter', scatter],
+  ['#timeline', timeline],
+  ['#decompose', decompose],
+  ['#scatter', scatter],
 ];
 
 async function main() {
