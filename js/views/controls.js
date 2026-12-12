@@ -36,12 +36,11 @@ export function init(container, data, store) {
           <button type="button" data-rate="${low.rate}">Record low: ${low.rate}%</button>
           <button type="button" data-rate="${latest.rate}">Latest: ${latest.rate}% (${monthYear(latest.date)})</button>
         </div>
-        <p class="hint">Freddie Mac weekly average; ${low.rate}%&ndash;${high.rate}% since ${start.slice(0, 4)}.</p>
+        <p class="hint">Source: Freddie Mac weekly average</p>
       </div>
       <div class="control">
         <label for="ctl-down">Down payment <output id="ctl-down-out" for="ctl-down"></output></label>
         <input id="ctl-down" type="range" min="0" max="0.5" step="0.01">
-        <p class="hint">Share of the price paid up front; the rest is the loan.</p>
       </div>
     </div>`;
 

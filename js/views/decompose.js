@@ -8,7 +8,7 @@
 import { decompose, monthlyPayment } from '../finance.js';
 
 const W = 960;
-const H = 430;
+const H = 395;
 const CARD_Y = 166;
 const CARD_H = 205;
 
@@ -44,92 +44,22 @@ export function init(container, data, store) {
   dateInput.type = 'month';
   dateInput.min = dates[0].slice(0, 7);
   dateInput.max = dates[dates.length - 1].slice(0, 7);
-  const hint = document.createElement('p');
-  hint.className = 'hint';
-  hint.textContent = 'The map month is the end of the comparison.';
-  control.append(label, dateInput, hint);
+  control.append(label, dateInput);
   controls.appendChild(control);
   container.appendChild(controls);
-
-  const summary = document.createElement('p');
-  summary.className = 'decompose-summary';
-  summary.setAttribute('aria-live', 'polite');
-  container.appendChild(summary);
 
   const svg = d3.select(container).append('svg')
     .attr('class', 'decompose-svg')
     .attr('viewBox', `0 0 ${W} ${H}`)
     .attr('role', 'group')
-    .attr('aria-label', 'Interactive payment change breakdown');
+    .attr('aria-label', 'Payment change breakdown');
   const chart = svg.append('g').attr('class', 'decompose-chart');
-
-  const detail = document.createElement('div');
-  detail.className = 'decompose-detail';
-  detail.setAttribute('aria-live', 'polite');
-  const detailHeading = document.createElement('h3');
-  const detailText = document.createElement('p');
-  detail.append(detailHeading, detailText);
-  container.appendChild(detail);
-
-  const caption = document.createElement('div');
-  caption.className = 'decompose-caption';
-  const description = document.createElement('p');
-  description.textContent =
-    'The payment bridge compares the monthly payment at each endpoint and shows how the three factors combine to change it.';
-  const notes = document.createElement('ul');
-  notes.innerHTML =
-    '<li>Price effect holds the starting mortgage rate fixed; rate effect holds the starting home value fixed.</li>' +
-    '<li>Interaction captures the extra cost or savings when the changed rate applies to the changed home value.</li>' +
-    '<li>Effects are monthly principal and interest amounts. The current down-payment setting is held constant; dollars are nominal.</li>';
-  caption.append(description, notes);
-  container.appendChild(caption);
-
-  let components = [];
-  let activeKind = null;
 
   function syncDateInput() {
     dateInput.value = String(store.get().compareDate).slice(0, 7);
   }
 
-  function showDetail(kind) {
-    const selected = components.find((component) => component.kind === kind);
-    if (!selected) return;
-    activeKind = kind;
-    detailHeading.textContent = `${selected.title} · ${signedCurrency(selected.value)} per month`;
-    detailText.textContent = selected.detail;
-    chart.selectAll('.decompose-component')
-      .classed('is-active', (component) => component.kind === kind)
-      .attr('aria-pressed', (component) => component.kind === kind ? 'true' : 'false');
-  }
-
-  function componentFromEvent(event) {
-    const card = event.target.closest('.decompose-component');
-    return card && svg.node().contains(card) ? card : null;
-  }
-
-  function onComponentClick(event) {
-    const card = componentFromEvent(event);
-    if (card) showDetail(card.getAttribute('data-kind'));
-  }
-  function onComponentKeydown(event) {
-    const card = componentFromEvent(event);
-    if (!card || (event.key !== 'Enter' && event.key !== ' ')) return;
-    event.preventDefault();
-    showDetail(card.getAttribute('data-kind'));
-  }
-  function onComponentFocus(event) {
-    const card = componentFromEvent(event);
-    if (card) showDetail(card.getAttribute('data-kind'));
-  }
-  function onComponentHover(event) {
-    const card = componentFromEvent(event);
-    if (card) showDetail(card.getAttribute('data-kind'));
-  }
-
   function renderEmpty(message) {
-    components = [];
-    activeKind = null;
-    summary.textContent = message;
     svg.attr('aria-label', message);
     chart.selectAll('*').remove();
     chart.append('text')
@@ -138,8 +68,6 @@ export function init(container, data, store) {
       .attr('y', H / 2)
       .attr('text-anchor', 'middle')
       .text(message);
-    detailHeading.textContent = 'Explore the breakdown';
-    detailText.textContent = 'Select a county on the map to see its payment change.';
   }
 
   function render() {
@@ -192,25 +120,15 @@ export function init(container, data, store) {
     const endPayment = monthlyPayment(priceB, rateB, downPct);
     const { priceEffect, rateEffect, interaction, total } = parts;
 
-    summary.textContent =
-      `${selected ? '' : 'Default example · '}${county.name}, ${county.state}: monthly payment changed by ${signedCurrency(total)} ` +
-      `from ${monthYear(dates[startIndex])} (${currency(startPayment)}/mo) to ${monthYear(dates[endIndex])} ` +
-      `(${currency(endPayment)}/mo).`;
     svg.attr('aria-label',
       `Payment bridge for ${county.name}, ${county.state}: from ${currency(startPayment)} per month in ${monthYear(dates[startIndex])} ` +
       `to ${currency(endPayment)} per month in ${monthYear(dates[endIndex])}; total change ${signedCurrency(total)} per month.`);
 
-    const componentDetails = {
-      price: `Home value changed from ${currency(priceA)} to ${currency(priceB)}. This isolates the price change while holding the starting mortgage rate of ${rateA.toFixed(2)}% fixed.`,
-      rate: `The monthly-average mortgage rate changed from ${rateA.toFixed(2)}% to ${rateB.toFixed(2)}%. This isolates the rate change while holding the starting home value of ${currency(priceA)} fixed.`,
-      interaction: `This is the additional ${signedCurrency(interaction)} per month from the changed rate applying to the changed home value. It reconciles the isolated price and rate effects with the total payment change.`,
-    };
-    components = [
-      { kind: 'price', title: 'Home price', value: priceEffect, detail: componentDetails.price, icon: 'house' },
-      { kind: 'rate', title: 'Mortgage rate', value: rateEffect, detail: componentDetails.rate, icon: 'percent' },
-      { kind: 'interaction', title: 'Price × rate', value: interaction, detail: componentDetails.interaction, icon: 'combine' },
+    const components = [
+      { kind: 'price', title: 'Home price', value: priceEffect, icon: 'house' },
+      { kind: 'rate', title: 'Mortgage rate', value: rateEffect, icon: 'percent' },
+      { kind: 'interaction', title: 'Price × rate', value: interaction, icon: 'combine' },
     ];
-    activeKind = 'price';
 
     chart.selectAll('*').remove();
 
@@ -299,10 +217,7 @@ export function init(container, data, store) {
       .join('g')
       .attr('class', (component) => `decompose-component decompose-component--${component.kind}`)
       .attr('data-kind', (component) => component.kind)
-      .attr('role', 'button')
-      .attr('tabindex', 0)
-      .attr('aria-pressed', (component) => component.kind === activeKind ? 'true' : 'false')
-      .attr('aria-label', (component) => `${component.title}: ${signedCurrency(component.value)} per month. ${component.detail}`)
+      .attr('aria-label', (component) => `${component.title}: ${signedCurrency(component.value)} per month`)
       .attr('transform', (_, i) => `translate(${startX + i * (cardW + cardGap)},${CARD_Y})`);
     cards.append('rect')
       .attr('class', 'decompose-component-bg')
@@ -372,15 +287,6 @@ export function init(container, data, store) {
       .attr('y1', 161)
       .attr('y2', 161);
 
-    const active = components.find((component) => component.kind === activeKind) ?? components[0];
-    if (active) showDetail(active.kind);
-    chart.append('text')
-      .attr('class', 'decompose-meter-caption')
-      .attr('x', W / 2)
-      .attr('y', H - 12)
-      .attr('text-anchor', 'middle')
-      .text('Meter length compares effects to the largest component · right means added cost · left means savings');
-
     container.dataset.lastRenderMs = (performance.now() - started).toFixed(2);
   }
 
@@ -389,10 +295,6 @@ export function init(container, data, store) {
     if (date) store.set({ compareDate: date });
   }
   dateInput.addEventListener('change', onCompareInput);
-  svg.on('click', onComponentClick)
-    .on('keydown', onComponentKeydown)
-    .on('focusin', onComponentFocus)
-    .on('pointerover', onComponentHover);
 
   const offs = [
     store.on('date', render),
@@ -408,7 +310,6 @@ export function init(container, data, store) {
     destroy() {
       offs.forEach((off) => off());
       dateInput.removeEventListener('change', onCompareInput);
-      svg.on('click', null).on('keydown', null).on('focusin', null).on('pointerover', null);
       container.replaceChildren();
     },
   };

@@ -1,8 +1,8 @@
 // Rent versus buy: monthly rent compared with modeled mortgage principal and interest by county.
 //
 // View contract (PLAN.md §4.6): init(container, data, store) -> { destroy() }
-// Reads: store.date, rate, downPct, selected, brushed.
-// Writes: store.selected (select a county) and store.brushed (drag in brush mode).
+// Reads: store.date, rate, downPct, selected.
+// Writes: store.selected (select a county).
 // Uses the global `d3` loaded by index.html.
 
 import { monthlyPayment } from '../finance.js';
@@ -61,18 +61,6 @@ export function init(container, data, store) {
   countyOptions.id = 'scatter-county-options';
   countyControl.append(countyLabel, countyInput, countyOptions);
   controls.appendChild(countyControl);
-
-  const clearBrushButton = document.createElement('button');
-  clearBrushButton.type = 'button';
-  clearBrushButton.className = 'scatter-clear-brush';
-  clearBrushButton.textContent = 'Clear map highlight';
-  clearBrushButton.disabled = true;
-  const brushModeButton = document.createElement('button');
-  brushModeButton.type = 'button';
-  brushModeButton.className = 'scatter-brush-mode';
-  brushModeButton.textContent = 'Brush counties';
-  brushModeButton.setAttribute('aria-pressed', 'false');
-  controls.append(brushModeButton, clearBrushButton);
   container.appendChild(controls);
 
   const stateFilter = document.createElement('div');
@@ -123,20 +111,19 @@ export function init(container, data, store) {
     .attr('height', PLOT_SIZE);
   const zoomLayer = svg.append('g').attr('class', 'scatter-zoom-layer');
   const plot = zoomLayer.append('g').attr('class', 'scatter-plot');
-  const brushLayer = zoomLayer.append('g').attr('class', 'scatter-brush');
 
   const guide = document.createElement('aside');
   guide.className = 'scatter-guide';
   guide.setAttribute('aria-label', 'Scatter plot guide');
   const guideTitle = document.createElement('h3');
-  guideTitle.textContent = 'How to read this';
+  guideTitle.textContent = 'How to read';
   const guideNotes = document.createElement('ul');
   guideNotes.className = 'scatter-guide-notes';
   [
-    'Dot color identifies the county’s state. The dashed line marks equal monthly rent and mortgage P&I.',
-    'Above the line, estimated mortgage P&I is higher than rent; below it, P&I is lower.',
-    'In the full view, dots are equal size. Filter to a state to size dot area by county median household income.',
-    'Scroll or pinch to rescale both axes; drag to pan. Turn on Brush counties to highlight the map.',
+    'The dashed line marks equal monthly rent and mortgage P&I',
+    'Above the line, estimated mortgage P&I is higher than rent, below it, P&I is lower',
+    ' Filter to a state to size dot area by county median household income',
+    'Scroll or pinch to rescale both axes',
   ].forEach((text) => {
     const item = document.createElement('li');
     item.textContent = text;
@@ -164,20 +151,6 @@ export function init(container, data, store) {
 
   const caption = document.createElement('div');
   caption.className = 'scatter-caption';
-  const description = document.createElement('p');
-  description.textContent =
-    'Each point compares a county’s Zillow Observed Rent Index with its estimated monthly mortgage principal and interest for the selected month.';
-  const caveats = document.createElement('ul');
-  [
-    'Mortgage estimates use the selected rate and down payment. They include principal and interest only, not taxes, insurance, PMI, or HOA.',
-    'Home values and rents are nominal dollars. County median household income is a 2020–2024 pooled estimate applied to every month.',
-    'Only counties with both rent and home-value data are plotted; income estimates may be unavailable for some counties.',
-  ].forEach((text) => {
-    const item = document.createElement('li');
-    item.textContent = text;
-    caveats.appendChild(item);
-  });
-  caption.append(description, caveats);
   container.appendChild(caption);
 
   let points = [];
@@ -195,9 +168,6 @@ export function init(container, data, store) {
   let selectedState = null;
   let incomeArea = null;
   let zoomTransform = d3.zoomIdentity;
-  let brushSyncing = false;
-  let brushInProgress = false;
-  let brushMode = false;
 
   function showTooltip(point, event) {
     const gap = point.payment - point.rent;
@@ -257,7 +227,7 @@ export function init(container, data, store) {
   }
 
   function onPointerMove(event) {
-    if (brushInProgress || event.buttons) {
+    if (event.buttons) {
       hideTooltip();
       return;
     }
@@ -268,7 +238,7 @@ export function init(container, data, store) {
   }
 
   function onPointClick(event) {
-    if (event.shiftKey || event.defaultPrevented) return;
+    if (event.defaultPrevented) return;
     const [px, py] = d3.pointer(event, svg.node());
     const nearest = nearestPoint(px, py, 14);
     if (nearest) {
@@ -277,34 +247,12 @@ export function init(container, data, store) {
     }
   }
 
-  function onBrushEnd(event) {
-    brushInProgress = false;
-    if (brushSyncing || !event.sourceEvent) return;
-    if (event.selection) {
-      const [[x0, y0], [x1, y1]] = event.selection;
-      const brushed = new Set(points
-        .filter((point) => x(point.rent) >= x0 && x(point.rent) <= x1 &&
-          y(point.payment) >= y0 && y(point.payment) <= y1)
-        .map((point) => point.county.fips));
-      store.set({ brushed: brushed.size ? brushed : null });
-    } else if (store.get().brushed) {
-      store.set({ brushed: null });
-    }
-  }
-
-  const brush = d3.brush()
-    .extent([[PLOT_X, PLOT_Y], [PLOT_RIGHT, PLOT_BOTTOM]])
-    .filter((event) => (brushMode || event.shiftKey) && !event.button)
-    .on('start', () => { brushInProgress = true; hideTooltip(); })
-    .on('end', onBrushEnd);
-  brushLayer.call(brush);
-
   const zoom = d3.zoom()
     .extent([[0, 0], [W, H]])
     .scaleExtent([1, 24])
     .translateExtent([[PLOT_X, PLOT_Y], [PLOT_RIGHT, PLOT_BOTTOM]])
     .filter((event) => event.type === 'wheel' || event.type === 'dblclick' ||
-      (event.type === 'mousedown' && !brushMode && !event.shiftKey && event.button === 0) ||
+      (event.type === 'mousedown' && event.button === 0) ||
       event.type === 'touchstart')
     .clickDistance(3)
     .on('zoom', (event) => {
@@ -341,37 +289,6 @@ export function init(container, data, store) {
     }
 
     applyEmphasis();
-    syncBrush();
-  }
-
-  function syncBrush() {
-    if (!pointLayer || brushSyncing) return;
-    const brushed = store.get().brushed;
-    if (!brushed || brushed.size === 0) {
-      brushSyncing = true;
-      brushLayer.call(brush.move, null);
-      brushSyncing = false;
-      return;
-    }
-
-    const selectedPoints = points.filter((point) =>
-      brushed.has(point.county.fips) && isPointInFrame(point));
-    if (selectedPoints.length === 0) {
-      brushSyncing = true;
-      brushLayer.call(brush.move, null);
-      brushSyncing = false;
-      return;
-    }
-    const px = selectedPoints.map((point) => x(point.rent));
-    const py = selectedPoints.map((point) => y(point.payment));
-    const pad = 5;
-    const bounds = [
-      [Math.max(PLOT_X, d3.min(px) - pad), Math.max(PLOT_Y, d3.min(py) - pad)],
-      [Math.min(PLOT_RIGHT, d3.max(px) + pad), Math.min(PLOT_BOTTOM, d3.max(py) + pad)],
-    ];
-    brushSyncing = true;
-    brushLayer.call(brush.move, bounds);
-    brushSyncing = false;
   }
 
   function radiusForIncome(income) {
@@ -488,11 +405,10 @@ export function init(container, data, store) {
 
   function applyEmphasis() {
     if (!pointLayer) return;
-    const { selected, brushed } = store.get();
+    const { selected } = store.get();
     pointLayer.selectAll('.scatter-point')
       .attr('class', (point) => `scatter-point${point.county.fips === selected ? ' is-selected' : ''}` +
-        (selectedState && !Number.isFinite(point.county.income) ? ' income-missing' : ''))
-      .style('opacity', (point) => brushed && !brushed.has(point.county.fips) ? 0.18 : null);
+        (selectedState && !Number.isFinite(point.county.income) ? ' income-missing' : ''));
     selectedLayer.selectAll('*').remove();
     const point = points.find((item) => item.county.fips === selected && isPointInFrame(item));
     if (point) {
@@ -508,7 +424,6 @@ export function init(container, data, store) {
         .attr('text-anchor', x(point.rent) > PLOT_X + PLOT_SIZE * 0.72 ? 'end' : 'start')
         .text(`${point.county.name}, ${point.county.state}`);
     }
-    clearBrushButton.disabled = !brushed || brushed.size === 0;
   }
 
   function renderEmpty(message) {
@@ -649,8 +564,6 @@ export function init(container, data, store) {
       .attr('class', 'scatter-selected')
       .attr('clip-path', `url(#${clipId})`);
 
-    brushLayer.call(brush);
-    syncBrush();
     applyEmphasis();
     updateStateSummary(date, rate, downPct);
     updateSizeLegend();
@@ -676,31 +589,14 @@ export function init(container, data, store) {
     selectedState = nextState;
     updateStateLegend();
     updateCountyOptions();
-    if (store.get().brushed) store.set({ brushed: null });
     svg.call(zoom.transform, d3.zoomIdentity);
     render();
-  }
-
-  function toggleBrushMode() {
-    brushMode = !brushMode;
-    brushModeButton.setAttribute('aria-pressed', String(brushMode));
-    brushModeButton.classList.toggle('is-active', brushMode);
-    container.classList.toggle('is-brushing', brushMode);
-  }
-
-  function clearBrush() {
-    store.set({ brushed: null });
   }
 
   function resetZoom() {
     selectedState = null;
     updateStateLegend();
     updateCountyOptions();
-    brushMode = false;
-    brushModeButton.setAttribute('aria-pressed', 'false');
-    brushModeButton.classList.remove('is-active');
-    container.classList.remove('is-brushing');
-    if (store.get().brushed) store.set({ brushed: null });
     svg.call(zoom.transform, d3.zoomIdentity);
     render();
   }
@@ -711,8 +607,6 @@ export function init(container, data, store) {
 
   countyInput.addEventListener('change', onCountyChange);
   stateLegend.addEventListener('click', onStateFilterClick);
-  brushModeButton.addEventListener('click', toggleBrushMode);
-  clearBrushButton.addEventListener('click', clearBrush);
   resetZoomButton.addEventListener('click', resetZoom);
   svg.on('pointermove', onPointerMove)
     .on('pointerleave', onPointerLeave)
@@ -723,7 +617,6 @@ export function init(container, data, store) {
     store.on('rate', render),
     store.on('downPct', render),
     store.on('selected', () => { syncCountyInput(); applyEmphasis(); }),
-    store.on('brushed', () => { syncBrush(); applyEmphasis(); }),
   ];
 
   updateCountyOptions();
@@ -734,16 +627,11 @@ export function init(container, data, store) {
       offs.forEach((off) => off());
       countyInput.removeEventListener('change', onCountyChange);
       stateLegend.removeEventListener('click', onStateFilterClick);
-      brushModeButton.removeEventListener('click', toggleBrushMode);
-      clearBrushButton.removeEventListener('click', clearBrush);
       resetZoomButton.removeEventListener('click', resetZoom);
       svg.on('.zoom', null)
         .on('pointermove', null)
         .on('pointerleave', null)
         .on('click', null);
-      brushLayer.selectAll('*').on('.brush', null);
-      brush.on('start', null).on('end', null);
-      container.classList.remove('is-brushing');
       container.replaceChildren();
     },
   };

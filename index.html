@@ -12,39 +12,41 @@
 </head>
 <body>
   <header class="site-header">
-    <h1>The 30% Line</h1>
-    <p class="dek">A mortgage payment depends on three things: the price of the home, the interest rate, and the income of the household paying it. Move the rate and watch the map change.</p>
+    <h1>Housing Affordability Across the United States</h1>
+    <p class="dek">Is your mortgage over 30% of your income? For years, the housing affordability crisis has affected homeowners across the United States.</p> 
+    <br>
+    <p class="dek">Mortgage payment depends on three things: the price of the home, the interest rate, and the income of the household paying it. Explore the visualizations below to see where mortgage is unaffordable, and filter by the price of home, interest rates, and household income to see who is most affected.</p>
   </header>
 
   <main>
     <section class="story-section" id="section-map" aria-labelledby="h-map">
       <h2 id="h-map">Where does a typical mortgage take more than 30% of income?</h2>
-      <p class="section-note">Each county is colored by the monthly principal-and-interest payment on its typical home (Zillow Home Value Index, middle tier), as a share of the county's median household income.</p>
+      <p class="section-note">Use the map below to explore each county's mortgage proportions. Each county is colored by the monthly principal-and-interest payment on its typical home (Source: Zillow Home Value Index), as a share of the county's median household income.</p>
       <div id="controls" class="view-slot"></div>
       <div id="map" class="view-slot"></div>
     </section>
 
     <section class="story-section" id="section-timeline" aria-labelledby="h-timeline">
       <h2 id="h-timeline">How has affordability changed over time?</h2>
-      <p class="section-note">The national share above the rule of thumb and the monthly mortgage rate, one month at a time.</p>
+      <p class="section-note">Use the line chart to explore the national share of counties where mortgage rates are over 30% of household income, based on selected counties and filters.</p>
       <div id="timeline" class="view-slot"></div>
     </section>
 
     <section class="story-section" id="section-decompose" aria-labelledby="h-decompose">
-      <h2 id="h-decompose">What drove the change in one county’s payment?</h2>
-      <p class="section-note">A county with data is shown by default. Select any county on the map to split its monthly payment change between home prices, mortgage rates, and their interaction.</p>
+      <h2 id="h-decompose">What factors drive the change in a county’s payment numbers?</h2>
+      <p class="section-note">Select any county on the map to split its monthly payment change between home prices, mortgage rates, and their interaction.</p>
       <div id="decompose" class="view-slot"></div>
     </section>
 
     <section class="story-section" id="section-scatter" aria-labelledby="h-scatter">
       <h2 id="h-scatter">Rent versus buy: what costs less each month?</h2>
-      <p class="section-note">Each dot compares a county’s monthly rent with its estimated mortgage principal and interest payment. Color identifies the state; choose a state to focus the chart and compare county incomes by dot area. Search for a county or select a dot to pin it.</p>
+      <p class="section-note">Are Americans stuck in rent-forever cycles?</p> 
+      <p class="section-note">Use the scatterplot to explore each county’s monthly rent with its estimated mortgage principal and interest payment. Choose a state to focus the chart and compare county incomes by dot area. Search for a county or select a dot to pin it.</p>
       <div id="scatter" class="view-slot"></div>
     </section>
   </main>
 
   <footer class="site-footer">
-    <p class="caveat"><strong>Read this first:</strong> dollar amounts are nominal (not adjusted for inflation); income is a 2020&ndash;2024 pooled estimate applied to every month shown; payments are principal and interest on a 30-year fixed loan only (no taxes, insurance or PMI).</p>
     <h2>Data sources</h2>
     <ul class="sources">
       <li><strong>Home values and rents:</strong> Zillow Research, Zillow Home Value Index (ZHVI, all homes, middle tier, smoothed, seasonally adjusted, county) and Zillow Observed Rent Index (ZORI, county). Available from <a href="https://www.zillow.com/research/data/">zillow.com/research/data</a>.</li>

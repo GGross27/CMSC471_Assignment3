@@ -422,11 +422,11 @@ export function init(container, data, store) {
     ? `Counties with enough data range from ${Math.min(...nValid).toLocaleString()} to ${Math.max(...nValid).toLocaleString()} per month.`
     : 'No months contain enough county data for the national estimate.';
   const noteText = [
-    'Solid line: share of counties with data whose estimated mortgage payment exceeds the selected income threshold. Dashed line in the lower panel: monthly-average 30-year mortgage rate.',
-    'The horizontal rule marks the selected threshold. A selected county appears as a dotted line; missing values are shown as gaps.',
-    'Drag or click either chart panel to move the blue month marker. With the chart focused, use Left/Right for one month, Page Up/Down for 12 months, or Home/End to jump to the beginning or end. Play advances automatically; the comparison marker is read-only.',
-    'Caveats: dollars are nominal; the 2020–2024 pooled income estimate is applied to every month; payments include principal and interest only.',
-    coverage,
+    'Solid line: share of counties with data whose estimated mortgage payment exceeds the selected income threshold', 
+    'Dashed line in the lower panel: monthly-average 30-year mortgage rate',
+    'The horizontal rule marks the selected threshold',
+    'A selected county appears as a dotted line',
+    'Missing values are shown as gaps',
   ];
   notes.replaceChildren(...noteText.map((text) => {
     const item = document.createElement('li');
