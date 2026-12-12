@@ -4,13 +4,7 @@ CMSC 471 Assignment 3: an interactive explanatory visualization of U.S. housing 
 
 A mortgage payment depends on the price of the home, the interest rate, and the income of the household. The map colors every county by the monthly principal-and-interest payment on its typical home as a share of the county's median household income, with the 30% rule of thumb as the center of the color scale. A rate slider and a down-payment slider recolor the map live, so you can see how much of "unaffordable" is the rate.
 
-**Live demo:** TODO(url): add the GitHub Pages URL once Pages is enabled.
-
 **Status:** data pipeline, county map, timeline, price-vs-rate decomposition, rent-vs-buy scatter and the rate and down-payment sliders are done; the scroll story is still to build.
-
-## Team
-
-TODO: names and who did what.
 
 ## Run locally
 
@@ -28,7 +22,7 @@ Static files only. On GitHub: Settings → Pages → Deploy from a branch → `m
 
 ## Data and credits
 
-Home values and rents from Zillow Research, mortgage rates from Freddie Mac via FRED, income from the U.S. Census Bureau ACS 2024 5-year table B19013, county boundaries from us-atlas. Provenance, schemas, transformations and known quirks are in [data/README.md](data/README.md). Citations still marked TODO are listed there and in the page footer.
+Home values and rents from Zillow Research, mortgage rates from Freddie Mac via FRED, income from the U.S. Census Bureau ACS 2024 5-year table B19013, county boundaries from us-atlas. Provenance, schemas, transformations and known quirks are in [data/README.md](data/README.md). Citations are in the page footer.
 
 Caveat: dollars are nominal, income is a 2020–2024 pooled estimate, and payments are principal and interest only.
 

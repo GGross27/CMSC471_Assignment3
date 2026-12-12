@@ -8,9 +8,9 @@ Everything the site loads is in `data/processed/` (generated) and `data/geo/` (v
 
 | File | What it is | Source | Citation status |
 |---|---|---|---|
-| `raw/County_zhvi_uc_sfrcondo_tier_0.33_0.67_sm_sa_month.csv` | Zillow Home Value Index, all homes (single-family + condo), middle tier (33rd–67th percentile), smoothed, seasonally adjusted, monthly, by county | Zillow Research. Zillow is not named inside the file; this is inferred from the standard Zillow file-name convention | **TODO**: Zillow Research data page URL, download date, attribution wording |
-| `raw/County_zori_uc_sfrcondomfr_sm_sa_month.csv` | Zillow Observed Rent Index, single-family + condo + multi-family, smoothed, seasonally adjusted, monthly, by county | Zillow Research (same caveat) | **TODO**: same as above |
-| `raw/FRED_MORTGAGE30US.csv` | Weekly average 30-year fixed mortgage rate, percent | Freddie Mac Primary Mortgage Market Survey, via FRED (series `MORTGAGE30US`). Inferred from the series ID | **TODO**: FRED series URL, Freddie Mac attribution text, download date |
+| `raw/County_zhvi_uc_sfrcondo_tier_0.33_0.67_sm_sa_month.csv` | Zillow Home Value Index, all homes (single-family + condo), middle tier (33rd–67th percentile), smoothed, seasonally adjusted, monthly, by county | Zillow Research. Zillow is not named inside the file; this is inferred from the standard Zillow file-name convention | <https://www.zillow.com/research/data/> |
+| `raw/County_zori_uc_sfrcondomfr_sm_sa_month.csv` | Zillow Observed Rent Index, single-family + condo + multi-family, smoothed, seasonally adjusted, monthly, by county | Zillow Research (same caveat) | Same as above |
+| `raw/FRED_MORTGAGE30US.csv` | Weekly average 30-year fixed mortgage rate, percent | Freddie Mac Primary Mortgage Market Survey, via FRED (series `MORTGAGE30US`). Inferred from the series ID | <https://fred.stlouisfed.org/series/MORTGAGE30US> |
 | `raw/acs_b19013_2024/` | ACS 5-year 2024, table B19013, median household income by county (`-Data.csv`, `-Column-Metadata.csv`, `-Table-Notes.txt`), original file names kept | U.S. Census Bureau | See below |
 | `geo/counties-10m.json` | County, state and nation boundaries as TopoJSON, unprojected, 10 m simplification | [us-atlas](https://github.com/topojson/us-atlas) v3.0.1 (ISC license), downloaded from `cdn.jsdelivr.net/npm/us-atlas@3.0.1/counties-10m.json`. Derived by us-atlas from the U.S. Census Bureau 2017 cartographic boundary files | Credited in the page footer |
 | `processed/*.json` | Derived by `scripts/build_data.py` | The four sources above | n/a |
@@ -18,8 +18,6 @@ Everything the site loads is in `data/processed/` (generated) and `data/geo/` (v
 **ACS citation** (verbatim from `Table-Notes.txt`):
 
 > U.S. Census Bureau. "Median Household Income in the Past 12 Months (in 2024 Inflation-Adjusted Dollars)" American Community Survey, ACS 5-Year Estimates Detailed Tables, Table B19013, 2024, https://data.census.gov/table/ACSDT5Y2024.B19013?q=B19013: Accessed on January 29, 2026.
-
-**TODO**: the bundle's folder was timestamped `2026-12-05T134006`, which disagrees with "Accessed on January 29, 2026" in the notes. Decide which date to cite.
 
 ## Raw schemas
 
